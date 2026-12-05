@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bajo stock')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('productos')}"></nav>
+
+<main class="container">
+
+    <div class="page-header">
+        <div>
+            <h1>Productos con bajo stock</h1>
+            <p>Productos con existencias iguales o menores a su mínimo</p>
+        </div>
+        <a th:href="@{/productos}" class="btn btn-light">
+            <i class="bi bi-arrow-left me-1"></i> Volver
+        </a>
+    </div>
+
+    <div class="card">
+        <table class="table" th:if="${!productos.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Proveedor</th>
+                    <th class="text-center">Stock</th>
+                    <th class="text-center">Mínimo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="p : ${productos}">
+                    <td class="text-secondary" th:text="${p.codigo}"></td>
+                    <td class="fw-medium" th:text="${p.nombre}"></td>
+                    <td th:text="${p.proveedor != null} ? ${p.proveedor.nombre} : '—'"></td>
+                    <td class="text-center">
+                        <span class="badge bg-danger-subtle text-danger-emphasis" th:text="${p.stock}"></span>
+                    </td>
+                    <td class="text-center text-secondary" th:text="${p.stockMinimo}"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="vacio" th:if="${productos.isEmpty()}">
+            <i class="bi bi-check-circle"></i>
+            Todos los productos tienen stock suficiente
+        </div>
+    </div>
+
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ventas')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('ventas')}"></nav>
+
+<main class="container">
+
+    <div class="page-header">
+        <div>
+            <h1>Ventas</h1>
+            <p>Historial de ventas registradas</p>
+        </div>
+        <a th:href="@{/ventas/nueva}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nueva venta
+        </a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="card">
+        <table class="table" th:if="${!ventas.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>Factura</th>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Atendió</th>
+                    <th>Pago</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="v : ${ventas}">
+                    <td class="fw-medium" th:text="${v.numeroFactura}"></td>
+                    <td class="text-secondary" th:text="${#temporals.format(v.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${v.cliente != null} ? ${v.cliente.nombres + ' ' + v.cliente.apellidos} : 'Consumidor final'"></td>
+                    <td th:text="${v.empleado.nombres}"></td>
+                    <td>
+                        <span class="badge bg-light text-dark border"
+                              th:text="${#strings.capitalize(#strings.toLowerCase(v.tipoPago.name()))}"></span>
+                    </td>
+                    <td class="text-end fw-medium"
+                        th:text="${'$' + #numbers.formatDecimal(v.total, 1, 'COMMA', 2, 'POINT')}"></td>
+                    <td class="text-end">
+                        <a th:href="@{/ventas/ver/{id}(id=${v.id})}" class="btn btn-icon" title="Ver factura">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="vacio" th:if="${ventas.isEmpty()}">
+            <i class="bi bi-receipt"></i>
+            Aún no hay ventas registradas
+        </div>
+    </div>
+
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

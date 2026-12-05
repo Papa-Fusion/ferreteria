@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${categoria.id == null} ? 'Nueva categoría' : 'Editar categoría')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('categorias')}"></nav>
+
+<main class="container" style="max-width: 640px;">
+
+    <div class="page-header">
+        <div>
+            <h1 th:text="${categoria.id == null} ? 'Nueva categoría' : 'Editar categoría'"></h1>
+            <p>Completa los datos de la categoría</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="card">
+        <div class="card-body p-4">
+            <form th:action="@{/categorias/guardar}" th:object="${categoria}" method="post">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="mb-3">
+                    <label for="nombre" class="form-label">Nombre</label>
+                    <input type="text" th:field="*{nombre}" class="form-control"
+                           required maxlength="80" placeholder="Ej. Herramientas eléctricas">
+                </div>
+
+                <div class="mb-4">
+                    <label for="descripcion" class="form-label">
+                        Descripción <span class="text-secondary fw-normal">(opcional)</span>
+                    </label>
+                    <textarea th:field="*{descripcion}" class="form-control" rows="3" maxlength="255"></textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/categorias}" class="btn btn-light">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

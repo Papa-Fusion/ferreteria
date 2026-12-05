@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nueva venta')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('ventas')}"></nav>
+
+<main class="container">
+
+    <div class="page-header">
+        <div>
+            <h1>Nueva venta</h1>
+            <p>Selecciona los productos y registra la venta</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <form th:action="@{/ventas/guardar}" th:object="${venta}" method="post" novalidate>
+
+        <!-- Datos generales -->
+        <div class="card mb-3">
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="clienteId" class="form-label">Cliente</label>
+                        <select th:field="*{clienteId}" class="form-select">
+                            <option value="">Consumidor final</option>
+                            <option th:each="c : ${clientes}" th:value="${c.id}"
+                                    th:text="${c.nombres + ' ' + c.apellidos}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="empleadoId" class="form-label">Atiende</label>
+                        <select th:field="*{empleadoId}" class="form-select"
+                                th:classappend="${#fields.hasErrors('empleadoId')} ? 'is-invalid'">
+                            <option value="">Seleccione...</option>
+                            <option th:each="e : ${empleados}" th:value="${e.id}"
+                                    th:text="${e.nombres + ' ' + e.apellidos}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{empleadoId}"></div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="tipoPago" class="form-label">Tipo de pago</label>
+                        <select th:field="*{tipoPago}" class="form-select"
+                                th:classappend="${#fields.hasErrors('tipoPago')} ? 'is-invalid'">
+                            <option value="">Seleccione...</option>
+                            <option th:each="t : ${tiposPago}" th:value="${t}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(t.name()))}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{tipoPago}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Productos -->
+        <div class="card mb-3">
+            <div class="card-body p-0">
+                <div th:if="${#fields.hasErrors('detalles')}" class="alert alert-danger m-3 mb-0" th:errors="*{detalles}"></div>
+
+                <table class="table tabla-venta">
+                    <thead>
+                        <tr>
+                            <th class="col-producto">Producto</th>
+                            <th class="text-end">Precio</th>
+                            <th class="col-cantidad">Cantidad</th>
+                            <th class="text-end">Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="detalles-body">
+                        <!-- Filas que ya venían (cuando el formulario regresa con errores) -->
+                        <tr class="fila" th:each="d, i : *{detalles}" th:if="${d != null}">
+                            <td>
+                                <select class="form-select sel-producto"
+                                        th:classappend="${#fields.hasErrors('detalles[__${i.index}__].productoId')} ? 'is-invalid'">
+                                    <option value="">Seleccione...</option>
+                                    <option th:each="p : ${productos}" th:value="${p.id}"
+                                            th:attr="data-precio=${p.precioVenta},data-stock=${p.stock}"
+                                            th:selected="${p.id == d.productoId}"
+                                            th:text="${p.nombre + ' (stock: ' + p.stock + ')'}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{detalles[__${i.index}__].productoId}"></div>
+                            </td>
+                            <td class="text-end text-secondary precio">$0.00</td>
+                            <td>
+                                <input type="number" min="1" class="form-control inp-cantidad"
+                                       th:value="${d.cantidad}"
+                                       th:classappend="${#fields.hasErrors('detalles[__${i.index}__].cantidad')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{detalles[__${i.index}__].cantidad}"></div>
+                            </td>
+                            <td class="text-end fw-medium subtotal">$0.00</td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-icon peligro btn-quitar" title="Quitar">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                    <button type="button" id="btn-agregar" class="btn btn-light">
+                        <i class="bi bi-plus-lg me-1"></i> Agregar producto
+                    </button>
+                    <div class="text-end">
+                        <div class="text-secondary small">Total</div>
+                        <div class="total-venta" id="total">$0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a th:href="@{/ventas}" class="btn btn-light">Cancelar</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i> Registrar venta
+            </button>
+        </div>
+    </form>
+
+    <!-- Plantilla para filas nuevas (no se muestra) -->
+    <template id="plantilla-fila">
+        <tr class="fila">
+            <td>
+                <select class="form-select sel-producto">
+                    <option value="">Seleccione...</option>
+                    <option th:each="p : ${productos}" th:value="${p.id}"
+                            th:attr="data-precio=${p.precioVenta},data-stock=${p.stock}"
+                            th:text="${p.nombre + ' (stock: ' + p.stock + ')'}"></option>
+                </select>
+            </td>
+            <td class="text-end text-secondary precio">$0.00</td>
+            <td>
+                <input type="number" min="1" value="1" class="form-control inp-cantidad">
+                <div class="invalid-feedback">Supera el stock disponible</div>
+            </td>
+            <td class="text-end fw-medium subtotal">$0.00</td>
+            <td class="text-end">
+                <button type="button" class="btn btn-icon peligro btn-quitar" title="Quitar">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </td>
+        </tr>
+    </template>
+
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    const tbody = document.getElementById('detalles-body');
+    const plantilla = document.getElementById('plantilla-fila');
+    const totalEl = document.getElementById('total');
+
+    const formato = n => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+
+    // Reasigna los name: detalles[0], detalles[1]... sin huecos
+    function renumerar() {
+        tbody.querySelectorAll('tr.fila').forEach((fila, i) => {
+            fila.querySelector('.sel-producto').name = `detalles[${i}].productoId`;
+            fila.querySelector('.inp-cantidad').name = `detalles[${i}].cantidad`;
+        });
+    }
+
+    // Recalcula precios, subtotales y total (solo visual; el servidor calcula el real)
+    function recalcular() {
+        let total = 0;
+        tbody.querySelectorAll('tr.fila').forEach(fila => {
+            const opcion = fila.querySelector('.sel-producto').selectedOptions[0];
+            const inputCant = fila.querySelector('.inp-cantidad');
+
+            const precio = parseFloat(opcion?.dataset.precio || 0);
+            const stock = parseInt(opcion?.dataset.stock || 0);
+            const cantidad = parseInt(inputCant.value) || 0;
+            const subtotal = precio * cantidad;
+
+            fila.querySelector('.precio').textContent = formato(precio);
+            fila.querySelector('.subtotal').textContent = formato(subtotal);
+
+            // Aviso visual si se pide más de lo que hay
+            if (opcion?.value && cantidad > stock) {
+                inputCant.classList.add('is-invalid');
+            } else if (!inputCant.dataset.errorServidor) {
+                inputCant.classList.remove('is-invalid');
+            }
+
+            total += subtotal;
+        });
+        totalEl.textContent = formato(total);
+    }
+
+    function agregarFila() {
+        const fila = plantilla.content.firstElementChild.cloneNode(true);
+        tbody.appendChild(fila);
+        renumerar();
+        recalcular();
+        fila.querySelector('.sel-producto').focus();
+    }
+
+    // Un solo listener para todas las filas (también las que se agregan después)
+    tbody.addEventListener('change', recalcular);
+    tbody.addEventListener('input', recalcular);
+    tbody.addEventListener('click', e => {
+        const boton = e.target.closest('.btn-quitar');
+        if (!boton) return;
+        boton.closest('tr').remove();
+        renumerar();
+        recalcular();
+    });
+
+    document.getElementById('btn-agregar').addEventListener('click', agregarFila);
+
+    // Al cargar: marcar errores del servidor, numerar y calcular
+    tbody.querySelectorAll('.inp-cantidad.is-invalid').forEach(i => i.dataset.errorServidor = '1');
+    if (tbody.querySelectorAll('tr.fila').length === 0) {
+        agregarFila();
+    } else {
+        renumerar();
+        recalcular();
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categorías')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('categorias')}"></nav>
+
+<main class="container">
+
+    <div class="page-header">
+        <div>
+            <h1>Categorías</h1>
+            <p>Agrupa los productos de la ferretería</p>
+        </div>
+        <a th:href="@{/categorias/nuevo}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nueva categoría
+        </a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="card">
+        <table class="table" th:if="${!categorias.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="c : ${categorias}">
+                    <td class="fw-medium" th:text="${c.nombre}"></td>
+                    <td class="text-secondary" th:text="${c.descripcion ?: '—'}"></td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/categorias/editar/{id}(id=${c.id})}" class="btn btn-icon" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form th:action="@{/categorias/eliminar/{id}(id=${c.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('¿Eliminar esta categoría?');">
+                            <button type="submit" class="btn btn-icon peligro" title="Eliminar">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="vacio" th:if="${categorias.isEmpty()}">
+            <i class="bi bi-inbox"></i>
+            Aún no hay categorías registradas
+        </div>
+    </div>
+
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

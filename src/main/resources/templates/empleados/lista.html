@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Empleados')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('empleados')}"></nav>
+
+<main class="container">
+
+    <div class="page-header">
+        <div>
+            <h1>Empleados</h1>
+            <p>Personal que registra ventas</p>
+        </div>
+        <a th:href="@{/empleados/nuevo}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo empleado
+        </a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="card">
+        <table class="table" th:if="${!empleados.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>DUI</th>
+                    <th>Cargo</th>
+                    <th>Teléfono</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="e : ${empleados}" th:classappend="${!e.activo} ? 'text-secondary'">
+                    <td class="fw-medium" th:text="${e.nombres + ' ' + e.apellidos}"></td>
+                    <td th:text="${e.dui}"></td>
+                    <td>
+                        <span class="badge bg-light text-dark border"
+                              th:text="${e.cargo.name() == 'ADMINISTRADOR'} ? 'Administrador' : 'Vendedor'"></span>
+                    </td>
+                    <td th:text="${e.telefono ?: '—'}"></td>
+                    <td class="text-center">
+                        <span class="badge"
+                              th:classappend="${e.activo} ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis'"
+                              th:text="${e.activo} ? 'Activo' : 'Inactivo'"></span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/empleados/editar/{id}(id=${e.id})}" class="btn btn-icon" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form th:if="${e.activo}" th:action="@{/empleados/desactivar/{id}(id=${e.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('¿Desactivar este empleado? Ya no podrá registrar ventas.');">
+                            <button type="submit" class="btn btn-icon peligro" title="Desactivar">
+                                <i class="bi bi-person-slash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="vacio" th:if="${empleados.isEmpty()}">
+            <i class="bi bi-person-badge"></i>
+            Aún no hay empleados registrados
+        </div>
+    </div>
+
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
